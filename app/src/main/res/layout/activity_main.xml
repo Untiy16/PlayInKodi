@@ -21,6 +21,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
+                android:layout_marginEnd="16dp"
+                android:src="@drawable/baseline_arrow_back_24"
+                android:id="@+id/back_button_icon"
+                android:layout_centerVertical="true"
+                android:contentDescription="@string/back"
+                android:background="?attr/selectableItemBackgroundBorderless"
+        />
+        <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/back_button_icon"
                 android:src="@drawable/baseline_refresh_24"
                 android:id="@+id/refresh_button_icon"
                 android:layout_centerVertical="true"
@@ -74,11 +85,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/divider_1">
-        <WebView
+        <com.example.playinkodi.webview.WebViewRefreshLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:id="@+id/web_view"
-        />
+                android:id="@+id/refresh_layout">
+            <com.example.playinkodi.webview.RefreshableWebView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:id="@+id/web_view"
+            />
+        </com.example.playinkodi.webview.WebViewRefreshLayout>
     </FrameLayout>
 
     <LinearLayout

@@ -2,6 +2,7 @@
     <string name="app_name">Play in Kodi</string>
     <string name="title_activity_settings2">SettingsActivity2</string>
 
+    <string name="back">Back</string>
     <string name="history">History</string>
     <string name="history_empty">No history yet</string>
     <string name="clear_history">Clear history</string>

@@ -48,6 +48,13 @@ public class MainActivityWebViewClient extends WebViewClient {
     public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
         super.doUpdateVisitedHistory(view, url, isReload);
         context.dbHelper.addHistory(url);
+        context.updateBackButton();
+    }
+
+    @Override
+    public void onPageCommitVisible(WebView view, String url) {
+        super.onPageCommitVisible(view, url);
+        context.hidePullIndicator();
     }
 
     @Override
@@ -55,6 +62,8 @@ public class MainActivityWebViewClient extends WebViewClient {
         super.onPageFinished(view, url);
         context.dbHelper.updateHistoryTitle(view.getUrl(), view.getTitle());
         context.setRefreshing(false);
+        context.hidePullIndicator();
+        context.updateBackButton();
 
         context.progressBar.setVisibility(View.INVISIBLE);
         if (!this.context.getPlaylist().isEmpty()) {

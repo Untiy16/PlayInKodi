@@ -26,6 +26,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.playinkodi.api.KodiApiHelper;
 import com.example.playinkodi.database.MyDatabaseHelper;
 
@@ -45,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
     public View playKodiBtnWrapper;
     public View menuMainIcon;
     public View refreshButtonIcon;
+    public View backButtonIcon;
+    public SwipeRefreshLayout refreshLayout;
 
     public PopupMenu popup;
     String playlist, subtitles, kodiApiUrl;
@@ -82,6 +85,11 @@ public class MainActivity extends AppCompatActivity {
         playKodiBtnWrapper = findViewById(R.id.play_kodi_btn_wrapper);
         menuMainIcon = findViewById(R.id.menu_main_icon);
         refreshButtonIcon = findViewById(R.id.refresh_button_icon);
+        backButtonIcon = findViewById(R.id.back_button_icon);
+        refreshLayout = findViewById(R.id.refresh_layout);
+
+        refreshLayout.setColorSchemeResources(R.color.kodiMain);
+        refreshLayout.setOnRefreshListener(this::refreshPage);
 
         urlInput.setSelectAllOnFocus(true);
 
@@ -210,6 +218,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         clickWithFeedback(refreshButtonIcon, this::refreshPage, true);
+        clickWithFeedback(backButtonIcon, this::onBackPressed);
+        updateBackButton();
 //        clickWithFeedback(refreshButtonIcon, () -> webView.reload());
 //        refreshButtonIcon.setOnClickListener(v -> {
 //
@@ -283,6 +293,17 @@ public class MainActivity extends AppCompatActivity {
             preparedUrl = "https://google.com/search?q=" + url;
         }
         webView.loadUrl(preparedUrl);
+    }
+
+    // Goes to the previous page, or to the screen this one was opened from
+    public void updateBackButton() {
+        boolean canGoBack = webView.canGoBack() || !isTaskRoot();
+        backButtonIcon.setEnabled(canGoBack);
+        backButtonIcon.setAlpha(canGoBack ? 1f : 0.4f);
+    }
+
+    public void hidePullIndicator() {
+        refreshLayout.setRefreshing(false);
     }
 
     public void setRefreshing(boolean isLoading) {

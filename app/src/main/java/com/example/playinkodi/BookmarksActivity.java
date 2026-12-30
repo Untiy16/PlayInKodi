@@ -40,6 +40,7 @@ public class BookmarksActivity extends AppCompatActivity implements BookmarkAdap
 
         ActionBar actionBar = getSupportActionBar();
         actionBar.setTitle("Bookmarks");
+        actionBar.setDisplayHomeAsUpEnabled(true);
 //        actionBar.hide();
 
         recyclerView = findViewById(R.id.recyclerView);
@@ -57,6 +58,12 @@ public class BookmarksActivity extends AppCompatActivity implements BookmarkAdap
 
         // Initialize the SharedViewModel
         sharedViewModel = new ViewModelProvider(this).get(SharedViewModel.class);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     @Override

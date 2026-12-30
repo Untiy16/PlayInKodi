@@ -33,6 +33,7 @@ public class HistoryActivity extends AppCompatActivity implements HistoryAdapter
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
             actionBar.setTitle(R.string.history);
+            actionBar.setDisplayHomeAsUpEnabled(true);
         }
 
         dbHelper = new MyDatabaseHelper(this);
@@ -51,6 +52,12 @@ public class HistoryActivity extends AppCompatActivity implements HistoryAdapter
     protected void onDestroy() {
         dbHelper.close();
         super.onDestroy();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     @Override

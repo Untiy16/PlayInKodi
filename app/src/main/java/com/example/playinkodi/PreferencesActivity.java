@@ -24,6 +24,7 @@ public class PreferencesActivity extends AppCompatActivity {
 
         ActionBar actionBar = getSupportActionBar();
         actionBar.setTitle("Preferences");
+        actionBar.setDisplayHomeAsUpEnabled(true);
 
         if (findViewById(R.id.preferences_fragment_container) != null) {
             if (savedInstanceState != null) {
@@ -42,4 +43,9 @@ public class PreferencesActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
 }
