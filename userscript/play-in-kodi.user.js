@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Play in Kodi
 // @namespace    playinkodi
-// @version      0.2.0
+// @version      0.2.1
 // @description  Finds playlists, videos and subtitles on a page and sends them to Kodi
 // @match        *://*/*
 // @run-at       document-start
@@ -21,8 +21,8 @@
     const PLAYLIST_EXT = ['m3u', 'm3u8'];
     const VIDEO_EXT = ['mp4', 'mov', 'avi', 'wmv', 'mkv', 'webm', 'flv'];
     const SUBTITLE_EXT = ['vtt', 'srt', 'ass'];
-    const VERSION = '0.2.0';
-    const DEBUG = true; // shows a grey "K" button with diagnostics on every page
+    const VERSION = '0.2.1';
+    const DEBUG = false; // true shows a grey "K" button with diagnostics on every page
     const MESSAGE_KEY = 'playInKodiMediaUrl';
     const STATUS_KEY = 'playInKodiStatus';
     const SCAN_INTERVAL_MS = 1500;
