@@ -2,6 +2,12 @@
     <string name="app_name">Play in Kodi</string>
     <string name="title_activity_settings2">SettingsActivity2</string>
 
+    <string name="history">History</string>
+    <string name="history_empty">No history yet</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_confirm">Delete all browsing history?</string>
+    <string name="delete">Delete</string>
+
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
     <string name="sync_header">Sync</string>

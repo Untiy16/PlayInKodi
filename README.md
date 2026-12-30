@@ -35,9 +35,9 @@ To change the devices later, use **Kodi devices** in the Tampermonkey menu.
 
 ## Android app
 
-Requires Android 13 or newer. Open the project in Android Studio, then build and install it on your device.
+Requires Android 9 or newer. Open the project in Android Studio, then build and install it on your device.
 
-Add your Kodi devices in **Preferences → Kodi API URL**, in the same format as above. The app also has bookmarks, a desktop mode and an option to ignore direct video files.
+Add your Kodi devices in **Preferences → Kodi API URL**, in the same format as above. The app also has bookmarks, browsing history, a desktop mode and an option to ignore direct video files.
 
 ## Kodi setup
 

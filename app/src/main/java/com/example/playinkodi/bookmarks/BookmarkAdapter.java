@@ -55,15 +55,18 @@ public class BookmarkAdapter extends RecyclerView.Adapter<BookmarkAdapter.ItemVi
         Bookmark item = itemList.get(position);
         holder.itemName.setText(item.getUrl());
 
+        // Positions shift after a delete, so read the current one on click
         holder.deleteIcon.setOnClickListener(v -> {
-            if (actionListener != null) {
-                actionListener.onDelete(position);
+            int current = holder.getAdapterPosition();
+            if (actionListener != null && current != RecyclerView.NO_POSITION) {
+                actionListener.onDelete(current);
             }
         });
 
         holder.itemName.setOnClickListener(v -> {
-            if (actionListener != null) {
-                actionListener.onClick(position);
+            int current = holder.getAdapterPosition();
+            if (actionListener != null && current != RecyclerView.NO_POSITION) {
+                actionListener.onClick(current);
             }
         });
 

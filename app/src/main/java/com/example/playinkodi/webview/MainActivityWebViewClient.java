@@ -43,9 +43,17 @@ public class MainActivityWebViewClient extends WebViewClient {
         context.setSubtitles("");
     }
 
+    // Also called when a site changes the page without a full reload
+    @Override
+    public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+        super.doUpdateVisitedHistory(view, url, isReload);
+        context.dbHelper.addHistory(url);
+    }
+
     @Override
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
+        context.dbHelper.updateHistoryTitle(view.getUrl(), view.getTitle());
         context.setRefreshing(false);
 
         context.progressBar.setVisibility(View.INVISIBLE);

@@ -8,10 +8,10 @@ android {
 
     defaultConfig {
         applicationId = "com.example.playinkodi"
-        minSdk = 33
+        minSdk = 28
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.2.1"
+        versionCode = 3
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

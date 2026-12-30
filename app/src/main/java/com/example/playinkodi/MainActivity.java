@@ -110,6 +110,12 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
+            public void onReceivedTitle(WebView view, String title) {
+                super.onReceivedTitle(view, title);
+                dbHelper.updateHistoryTitle(view.getUrl(), title);
+            }
+
+            @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
                 // Enter fullscreen
                 fullscreenView = view;
@@ -181,6 +187,9 @@ public class MainActivity extends AppCompatActivity {
                 }  else if (id == R.id.bookmarks) {
                     Intent intent = new Intent(getApplicationContext(), BookmarksActivity.class);
                     startActivity(intent);
+                    return true;
+                } else if (id == R.id.history) {
+                    startActivity(new Intent(getApplicationContext(), HistoryActivity.class));
                     return true;
                 } else if (id == R.id.add_bookmark) {
                     dbHelper.addBookmark(urlInput.getText().toString());

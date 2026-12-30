@@ -9,6 +9,9 @@
     <item android:id="@+id/bookmarks"
         android:icon="@drawable/baseline_bookmarks_24"
         android:title="Bookmarks"/>
+    <item android:id="@+id/history"
+          android:icon="@drawable/baseline_history_24"
+          android:title="@string/history"/>
     <item android:id="@+id/add_bookmark"
           android:icon="@drawable/baseline_bookmark_add_24"
           android:title="Add bookmark"/>
