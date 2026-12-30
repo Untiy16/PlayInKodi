@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Play in Kodi
 // @namespace    playinkodi
-// @version      0.1.0
+// @version      0.2.0
 // @description  Finds playlists, videos and subtitles on a page and sends them to Kodi
 // @match        *://*/*
 // @run-at       document-start
@@ -9,6 +9,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        unsafeWindow
 // @connect      *
 // @updateURL    https://raw.githubusercontent.com/Untiy16/PlayInKodi/main/userscript/play-in-kodi.user.js
 // @downloadURL  https://raw.githubusercontent.com/Untiy16/PlayInKodi/main/userscript/play-in-kodi.user.js
@@ -20,7 +21,10 @@
     const PLAYLIST_EXT = ['m3u', 'm3u8'];
     const VIDEO_EXT = ['mp4', 'mov', 'avi', 'wmv', 'mkv', 'webm', 'flv'];
     const SUBTITLE_EXT = ['vtt', 'srt', 'ass'];
+    const VERSION = '0.2.0';
+    const DEBUG = true; // shows a grey "K" button with diagnostics on every page
     const MESSAGE_KEY = 'playInKodiMediaUrl';
+    const STATUS_KEY = 'playInKodiStatus';
     const SCAN_INTERVAL_MS = 1500;
     const SUBTITLE_DELAY_MS = 5000; // Kodi needs the video open before it accepts subtitles
     const NEW_VIDEO_GAP_MS = 15000;
@@ -42,8 +46,12 @@
 
     // ---------- Detection: runs in every frame ----------
 
-    const isTop = window.top === window;
+    // ancestorOrigins also works where the userscript manager wraps `window`
+    const isTop = location.ancestorOrigins
+        ? location.ancestorOrigins.length === 0
+        : window.self === window.top;
     const seen = new Set();
+    const status = { id: Math.random().toString(36).slice(2), host: location.host, hooks: 'off', resources: 0, media: [] };
 
     function report(url) {
         if (!url || seen.has(url) || !getKind(url)) return;
@@ -56,14 +64,80 @@
         }
     }
 
-    function scanElements() {
-        document.querySelectorAll('video, source, track').forEach((el) => {
-            report(el.currentSrc);
-            report(el.src);
+    function reportRaw(value) {
+        try {
+            report(new URL(String(value), document.baseURI).href);
+        } catch (e) {
+            // not a URL
+        }
+    }
+
+    function scanDocument(doc, media) {
+        doc.querySelectorAll('video, audio, source, track').forEach((node) => {
+            report(node.currentSrc);
+            report(node.src);
+            media.push(`${node.localName}: ${(node.currentSrc || node.src || 'no src').slice(0, 80)}`);
+        });
+        // Safari does not run extensions in srcdoc/blank iframes, but their content is readable from here
+        doc.querySelectorAll('iframe').forEach((frame) => {
+            let inner = null;
+            try {
+                inner = frame.contentDocument;
+            } catch (e) {
+                // cross-origin: the script runs inside that frame itself
+            }
+            if (inner) scanDocument(inner, media);
         });
     }
 
+    function scan() {
+        const media = [];
+        scanDocument(document, media);
+        // Safari can miss entries in the observer, so read the list as well
+        const entries = performance.getEntriesByType('resource');
+        entries.forEach((entry) => report(entry.name));
+        status.media = media;
+        status.resources = entries.length;
+        if (DEBUG && !isTop) window.top.postMessage({ [STATUS_KEY]: status }, '*');
+    }
+
+    // iOS plays HLS natively: the playlist is not a visible request there, and the
+    // <video> may never be added to the page, so watch the page's own calls too.
+    function hookPage() {
+        const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
+
+        const originalFetch = page.fetch;
+        page.fetch = function (input) {
+            reportRaw((input && input.url) || input);
+            return Reflect.apply(originalFetch, this, arguments);
+        };
+
+        const xhr = page.XMLHttpRequest.prototype;
+        const originalOpen = xhr.open;
+        xhr.open = function (method, url) {
+            reportRaw(url);
+            return Reflect.apply(originalOpen, this, arguments);
+        };
+
+        [page.HTMLMediaElement, page.HTMLSourceElement, page.HTMLTrackElement].forEach((type) => {
+            const src = Object.getOwnPropertyDescriptor(type.prototype, 'src');
+            Object.defineProperty(type.prototype, 'src', {
+                ...src,
+                set(value) {
+                    reportRaw(value);
+                    src.set.call(this, value);
+                },
+            });
+        });
+        status.hooks = 'on';
+    }
+
     function startDetection() {
+        try {
+            hookPage();
+        } catch (e) {
+            status.hooks = `failed: ${e.message}`;
+        }
         try {
             new PerformanceObserver((list) => {
                 list.getEntries().forEach((entry) => report(entry.name));
@@ -71,7 +145,7 @@
         } catch (e) {
             console.warn('[Play in Kodi] resource detection is unavailable', e);
         }
-        setInterval(scanElements, SCAN_INTERVAL_MS);
+        setInterval(scan, SCAN_INTERVAL_MS);
     }
 
     if (!isTop) {
@@ -328,14 +402,64 @@
         ]);
     }
 
+    // ---------- Diagnostics ----------
+
+    const frames = new Map();
+
+    function showDebugButton() {
+        getRoot().append(el('button',
+            `${FONT}position:fixed;left:12px;bottom:calc(90px + env(safe-area-inset-bottom));width:40px;height:40px;padding:0;border:0;border-radius:20px;background:rgba(90,90,90,.75);color:#fff;cursor:pointer;`,
+            { textContent: 'K', onclick: openDiagnostics }));
+    }
+
+    function getDiagnostics() {
+        const describeFrame = (item) => [
+            `[${item.host}] requests: ${item.resources}, hooks: ${item.hooks}`,
+            ...item.media.map((line) => `  ${line}`),
+        ];
+        const iframes = [...document.querySelectorAll('iframe')].map((frame) => {
+            try {
+                return `  ${new URL(frame.src).host || frame.src}`;
+            } catch (e) {
+                return `  ${frame.hasAttribute('srcdoc') ? 'srcdoc' : 'no address'}`;
+            }
+        });
+        return [
+            `Play in Kodi ${VERSION}`,
+            navigator.userAgent,
+            `Found: ${videos.length} video, ${subtitles.length} subtitles`,
+            '',
+            'Script runs in:',
+            ...[status, ...frames.values()].flatMap(describeFrame),
+            '',
+            `Iframes on page: ${iframes.length}`,
+            ...iframes,
+        ].join('\n');
+    }
+
+    function openDiagnostics() {
+        openPanel([
+            el('textarea', `${FIELD}height:320px;font-size:13px;`, { value: getDiagnostics(), readOnly: true }),
+            el('div', 'display:flex;gap:10px;', {}, [
+                el('button', `${BUTTON}background:#3a3a3c;color:#fff;`, { textContent: 'Devices…', onclick: openSettings }),
+                el('button', `${BUTTON}background:#3a3a3c;color:#fff;`, { textContent: 'Close', onclick: closePanel }),
+            ]),
+        ]);
+    }
+
     // ---------- Start ----------
 
     window.addEventListener('message', (event) => {
         const url = event.data && event.data[MESSAGE_KEY];
         if (typeof url === 'string') addMedia(url);
+        const frame = event.data && event.data[STATUS_KEY];
+        if (DEBUG && frame) frames.set(frame.id, frame);
     });
-    GM_registerMenuCommand('Kodi devices', openSettings);
     startDetection();
+    if (DEBUG) showDebugButton();
+    if (typeof GM_registerMenuCommand === 'function') {
+        GM_registerMenuCommand('Kodi devices', openSettings);
+    }
     // Some sites rebuild the whole page and drop the button
     setInterval(() => { if (host && !host.isConnected) getRoot(); }, SCAN_INTERVAL_MS);
 })();
